@@ -46,7 +46,8 @@ services:
 
   # Apache with the checkout as document root, as on the shared web space:
   # docker compose --profile apache up --exit-code-from apache-check apache-check
-  # The app answers on http://localhost:8082 too, seeded, with the dev login.
+  # The app answers on http://localhost:8082 too, seeded, but nobody can sign in there: the dev login
+  # works only on PHP's built-in server.
   apache:
     build: docker/apache
     profiles: [apache]
@@ -54,13 +55,23 @@ services:
       - .:/var/www/html
       # A brand/ of its own, which the check puts a file into, so the checkout's brand files stay out.
       - apache-brand:/var/www/html/brand
+    # In memory, so the files of a certificate check, which the check asks for, stay out of the checkout.
+    tmpfs: /var/www/html/.well-known
     ports:
       - "127.0.0.1:${APACHE_PORT:-8082}:80"
     environment:
       SHOW_OF_HANDS_CONFIG: /var/www/html/tests/apache/config.php
       SHOW_OF_HANDS_DATA: /tmp/apache-data
-      SHOW_OF_HANDS_DEV_PEERS: "172.16.0.0/12,192.168.0.0/16"
-    command: sh -c "bin/console seed:demo && chown -R www-data:www-data /tmp/apache-data && echo '<svg xmlns=\"http://www.w3.org/2000/svg\"/>' > brand/check.svg && exec apache2-foreground"
+    command:
+      - sh
+      - -ec
+      - |
+        bin/console seed:demo
+        chown -R www-data:www-data /tmp/apache-data
+        echo '<svg xmlns="http://www.w3.org/2000/svg"/>' > brand/check.svg
+        mkdir .well-known/acme-challenge .well-known/pki-validation
+        for dir in acme-challenge pki-validation .; do echo check-token.key > .well-known/$$dir/check-token; done
+        exec apache2-foreground
     healthcheck:
       test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://localhost/login"]
       interval: 2s

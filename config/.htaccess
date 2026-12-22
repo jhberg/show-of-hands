@@ -1,4 +1,4 @@
 # Nothing in config/ goes out: not config.php with its secrets, and not members.csv with names and
-# addresses. The installation folder's .htaccess already sends these addresses to the app; this rule
-# holds should that one fail.
+# addresses. Apache answers 403 because of this rule. Should it fail, the installation folder's .htaccess
+# sends these addresses to the app, which answers "not found".
 Require all denied
