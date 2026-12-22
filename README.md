@@ -24,7 +24,7 @@ No database server, no Node, no cron job, and no shell are needed.
 
 The app checks `config/config.php` on every request. If a value is missing or wrong, the page lists every problem with the key's name.
 
-Code, configuration, and data all lie in the document root, so the `.htaccess` file in it decides what the web reaches. Apache hands out only the files in `assets/` and `brand/`. Every other address goes to the app, which answers the address of a file in `config/`, `data/`, `src/`, or elsewhere with "not found". `config/` and `data/` also carry their own `.htaccess` that denies all access. Without `mod_rewrite`, the site answers nothing at all rather than hand out files.
+Code, configuration, and data all lie in the document root, so the `.htaccess` file in it decides what the web reaches. Apache hands out only the files in `assets/` and `brand/`, and those in `.well-known/acme-challenge/`: there a web host puts the file that proves the domain to Let's Encrypt when it issues or renews the HTTPS certificate. The rest of `.well-known/` stays closed. `config/` and `data/` carry their own `.htaccess` that denies all access, so Apache answers their addresses with error 403. Every other address goes to the app, which answers the address of a file in `src/` or elsewhere with "not found". Without `mod_rewrite`, the site answers nothing at all rather than hand out files.
 
 In Plesk, leave "Serve static files directly by nginx" switched off under "Apache & nginx Settings". With it on, nginx answers requests for files with the extensions listed there before Apache sees them, and nginx reads no `.htaccess` file. It would hand out such files from `config/` and `data/` as well.
 
@@ -202,7 +202,7 @@ docker compose run --rm app composer test         # unit and HTTP tests
 docker compose run --rm app composer fix          # apply the coding standard
 docker compose run --rm app bin/console brand:check
 docker compose --profile e2e up --exit-code-from e2e e2e   # Playwright journeys against a seeded copy on port 8081
-docker compose --profile apache up --exit-code-from apache-check apache-check   # Apache with the .htaccess files: assets/ answers, nothing else
+docker compose --profile apache up --exit-code-from apache-check apache-check   # Apache with the .htaccess files: which files answer, and which stay private
 docker compose run --rm app bin/build-release [ref]        # release ZIP of a git ref into build/
 docker compose run --rm app tests/upgrade/run.sh <from-ref> [to-ref]   # install one release, update to the next
 ```

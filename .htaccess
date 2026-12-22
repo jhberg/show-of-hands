@@ -1,12 +1,14 @@
 # The installation folder is the document root. From the web, only the files in assets/ and brand/
-# answer as they are. Every other address goes to the app: its pages, and also the address of any
-# file in config/, data/, src/, vendor/, or elsewhere, which the app answers with "not found".
-# config/ and data/ also deny all access on their own.
+# answer as they are, and those in .well-known/acme-challenge/, where a web host puts the file that
+# proves the domain to Let's Encrypt when it issues or renews the HTTPS certificate.
+# config/ and data/ deny all access on their own: Apache answers 403. Every other address goes to the
+# app: its pages, and also the address of any file in src/, vendor/, the rest of .well-known/, or
+# elsewhere, which the app answers with "not found".
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteRule ^index\.php$ - [L]
     RewriteCond %{REQUEST_FILENAME} -f
-    RewriteRule ^(assets|brand)/ - [L]
+    RewriteRule ^(assets|brand|\.well-known/acme-challenge)/ - [L]
     RewriteRule ^ index.php [QSA,L]
 </IfModule>
 

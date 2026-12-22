@@ -1,3 +1,4 @@
-# Nothing in data/ goes out: not the database, its backups, the sessions, or the log. The installation
-# folder's .htaccess already sends these addresses to the app; this rule holds should that one fail.
+# Nothing in data/ goes out: not the database, its backups, the sessions, or the log. Apache answers 403
+# because of this rule. Should it fail, the installation folder's .htaccess sends these addresses to the
+# app, which answers "not found".
 Require all denied

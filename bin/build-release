@@ -42,7 +42,7 @@ cp config/config.example.php "$work/release/config/"
 # Older refs, which tests/upgrade/run.sh builds with this script too, have no member file template.
 if [ -f config/members.example.csv ]; then cp config/members.example.csv "$work/release/config/"; fi
 if [ -f CHANGELOG.md ]; then cp CHANGELOG.md "$work/release/"; fi
-# The rules that keep everything but assets/ and brand/ private. data/ ships empty except for its rule.
+# The rules that decide which files the web reaches. data/ ships empty except for its rule.
 # Older refs lack the root and config/ rules.
 for rule in .htaccess config/.htaccess data/.htaccess; do
     if [ -f "$rule" ]; then cp "$rule" "$work/release/$rule"; fi

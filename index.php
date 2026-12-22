@@ -16,7 +16,8 @@ header_remove('X-Powered-By');
 ini_set('display_errors', '0');
 
 // PHP's built-in dev server sends every request here. Like the .htaccess, it serves files itself only
-// from assets/ and brand/; every other address goes to the app.
+// from assets/ and brand/; every other address goes to the app. It needs no certificate, so the
+// .htaccess's exception for Let's Encrypt is missing here.
 if (PHP_SAPI === 'cli-server') {
     $uri = $_SERVER['REQUEST_URI'] ?? '/';
     $file = is_string($uri) ? realpath(__DIR__ . parse_url($uri, PHP_URL_PATH)) : false;

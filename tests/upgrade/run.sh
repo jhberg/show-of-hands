@@ -199,7 +199,7 @@ done
 [ "$(find "$work/site/data/cache" -mindepth 1 -maxdepth 1 -type d)" = "$cache" ] || fail "maintenance kept the caches of other releases"
 [ "$(stat -c %a "$work/site/data/app.sqlite")" = 600 ] || fail "the database is readable by others"
 
-step "The release keeps everything but assets/ and brand/ private"
+step "The release keeps everything but assets/, brand/, and the certificate check's files private"
 listing="$(unzip -Z1 "$new_zip")"
 for rule in .htaccess config/.htaccess data/.htaccess; do
     grep -qx "$rule" <<<"$listing" || fail "the release has no $rule"
@@ -207,7 +207,7 @@ done
 ! grep -q '^public/' <<<"$listing" || fail "the release still has a public/ folder"
 grep -q '^Require all denied' "$work/site/config/.htaccess" || fail "config/.htaccess denies nothing"
 grep -q '^Require all denied' "$work/site/data/.htaccess" || fail "data/.htaccess denies nothing"
-grep -qF 'RewriteRule ^(assets|brand)/ - [L]' "$work/site/.htaccess" || fail "the root .htaccess serves files outside assets/ and brand/"
+grep -qF 'RewriteRule ^(assets|brand|\.well-known/acme-challenge)/ - [L]' "$work/site/.htaccess" || fail "the root .htaccess serves other files than those in assets/, brand/, and .well-known/acme-challenge/"
 grep -qF 'RewriteRule ^ index.php [QSA,L]' "$work/site/.htaccess" || fail "the root .htaccess does not send every other address to the app"
 for file in config/config.php config/members.csv data/app.sqlite README.md src/Paths.php vendor/autoload.php; do
     status="$(curl -s -o /dev/null -w '%{http_code}' "$url/$file")"

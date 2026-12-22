@@ -4,6 +4,14 @@ Every merged pull request is a version, with a section here, newest first. The C
 
 0.1.0 is the first release. The versions 0.0.1 to 0.0.23 are development states before it, without a release. 0.1.1 to 0.3.1 were tagged afterwards and have no release either. `bin/build-release <tag>` builds the ZIP of any tag.
 
+## 0.5.1
+
+### Fixed
+
+- Let's Encrypt can check the domain again when the web host puts its file into the document root. Since 0.5.0 the app answered the address of that file, `.well-known/acme-challenge/<token>`, with "not found", so issuing or renewing the HTTPS certificate could fail, possibly weeks after the update. Hosts that answer this address for the whole server or check through DNS were not affected. The rest of `.well-known/` stays closed.
+- The README says what Apache answers for files in `config/` and `data/`: it refuses them with error 403. They were private before as well.
+- Twig, Slim, and Guzzle are updated to versions that fix published security advisories.
+
 ## 0.5.0
 
 ### Changed
